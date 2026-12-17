@@ -63,12 +63,6 @@ npm run dev
 
 Open Raycast and search **Research Dashboard**. After registration, stop the development watcher with Ctrl+C if desired. Keep the extension source directory. No Raycast Store submission is involved.
 
-## Existing users
-
-If the v0.1.1 widgets, translucent theme and v0.3.0 Raycast extension already work, **no reinstall is needed**. This release bundles those same components. Do not run the fresh-install script over an existing module.
-
-For a source upgrade, back up the installed Hammerspoon module and database first. Temporarily disable the dashboard require line, reload Hammerspoon, move the installed module folder to a backup location, run the installer, restore the require line and reload. The data lives in a separate folder; no database migration is needed. See the component guides for details.
-
 ## Daily workflow
 
 | Raycast command | Suggested alias | Purpose |
@@ -134,7 +128,7 @@ npm run build
 
 The mock bridge checks Lua logic, not real macOS window stacking. The original widget UI browser harness requires Playwright and Chromium. Native macOS acceptance is reported separately from automated tests.
 
-The extension is local-source only, not an official Raycast Store extension.
+__The extension is local-source only, not an official Raycast Store extension.__
 
 ## License
 
