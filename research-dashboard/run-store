@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+export PYTHONUTF8=1
+if [[ -f "$ROOT/python-path" ]]; then
+  IFS= read -r PYTHON < "$ROOT/python-path"
+else
+  PYTHON="$(command -v python3)"
+fi
+exec "$PYTHON" "$ROOT/store.py" "$@"

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "research-dashboard",
+  "title": "Research Dashboard",
+  "description": "Local task and habit management for the Hammerspoon Research Dashboard",
+  "icon": "icon.png",
+  "author": "darenwang",
+  "categories": [
+    "Productivity"
+  ],
+  "license": "MIT",
+  "platforms": [
+    "macOS"
+  ],
+  "commands": [
+    {
+      "name": "dashboard",
+      "title": "Research Dashboard",
+      "description": "Manage today\u2019s tasks and habits from one searchable view",
+      "mode": "view",
+      "keywords": [
+        "todo",
+        "research",
+        "habit",
+        "dashboard"
+      ]
+    },
+    {
+      "name": "today",
+      "title": "Today's Tasks",
+      "description": "Search, complete, edit and archive daily tasks",
+      "mode": "view",
+      "keywords": [
+        "todo",
+        "tasks",
+        "today"
+      ]
+    },
+    {
+      "name": "habits",
+      "title": "Track Habits",
+      "description": "Log habits and navigate weekly history",
+      "mode": "view",
+      "keywords": [
+        "habit",
+        "weekly",
+        "check in"
+      ]
+    },
+    {
+      "name": "quick-add-task",
+      "title": "Quick Add Task",
+      "description": "Save a daily task directly from Raycast",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "title",
+          "placeholder": "Task title",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "keywords": [
+        "todo",
+        "add",
+        "task"
+      ]
+    },
+    {
+      "name": "quick-add-habit",
+      "title": "Quick Add Habit",
+      "description": "Create a recurring habit directly from Raycast",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "title",
+          "placeholder": "Habit name",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "keywords": [
+        "habit",
+        "add"
+      ]
+    },
+    {
+      "name": "widget-controls",
+      "title": "Dashboard Widget Controls",
+      "description": "Show, hide, pin, refresh or reset Hammerspoon widgets",
+      "mode": "view",
+      "keywords": [
+        "widget",
+        "pin",
+        "hammerspoon"
+      ]
+    },
+    {
+      "name": "menu-bar",
+      "title": "Dashboard Menu Bar",
+      "description": "Optional menu bar quick actions and daily counts",
+      "mode": "menu-bar",
+      "interval": "1m",
+      "disabledByDefault": true,
+      "keywords": [
+        "menu bar",
+        "todo",
+        "habit"
+      ]
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "1.104.25"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  }
+}

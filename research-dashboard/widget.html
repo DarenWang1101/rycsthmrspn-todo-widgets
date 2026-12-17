@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<style>
+:root{color-scheme:dark;--bg:#242b35;--text:#edf1f6;--muted:#a2aeba;--line:#414d5a;--accent:#9ec2ec;--hover:#ffffff0e}
+*{box-sizing:border-box}body{background:transparent;margin:0;padding:0;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--text);overflow:hidden}
+body.light{color-scheme:light;--bg:#f1f4f6;--text:#22303d;--muted:#60707f;--line:#cbd5dd;--accent:#3069a5;--hover:#172d4510}
+.card{height:100vh;background:var(--bg);border:1px solid var(--line);border-radius:17px;padding:13px 14px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+header{display:flex;align-items:center;gap:5px;min-height:28px;user-select:none}.drag{font-weight:650;font-size:15px;letter-spacing:-.2px;flex:1;cursor:grab;min-width:0;touch-action:none}.drag:active{cursor:grabbing}
+button,input{font:inherit;color:inherit}button{border:0;background:transparent;cursor:pointer;border-radius:6px;padding:4px 6px;line-height:1.3}button:hover{background:var(--hover)}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}button:disabled{opacity:.25;cursor:default}button.active{color:var(--accent)}.icon{font-size:15px;min-width:23px}.sub{font-size:11px;color:var(--muted);white-space:nowrap}.toolbar{display:flex;align-items:center;gap:3px}.main{flex:1;overflow:auto;min-height:0;scrollbar-width:thin}.list{display:grid;gap:2px}.task{display:flex;align-items:center;gap:5px;border-radius:7px;min-height:29px;padding:1px 0}.task:hover{background:var(--hover)}.check{width:22px;flex-shrink:0;font-size:16px;color:var(--accent)}.label{flex:1;overflow-wrap:anywhere;min-width:0;line-height:1.35}.done .label{text-decoration:line-through;color:var(--muted)}.mini{font-size:11px;color:var(--muted);padding:3px}.empty{color:var(--muted);font-size:12px;padding:12px 2px}.actions{display:flex;flex-shrink:0;gap:0}.footer{color:var(--muted);font-size:11px;display:flex;align-items:center;gap:8px}.track{height:3px;background:var(--line);border-radius:3px;flex:1;overflow:hidden}.fill{height:100%;background:#8bb8a7}
+form{display:flex;gap:4px}input{min-width:0;flex:1;background:var(--hover);border:1px solid var(--line);border-radius:7px;padding:5px 7px}form button{color:var(--accent)}[hidden]{display:none!important}
+table{width:100%;border-spacing:2px 3px;table-layout:fixed}th,td{text-align:center;font-size:11px;font-weight:450;padding:3px 0}th:first-child,td:first-child{width:100px;text-align:left;padding-right:3px}th{color:var(--muted)}.habit-name{font-size:12px;overflow-wrap:anywhere}.today{background:var(--hover);border-radius:5px;color:var(--text);font-weight:650}.dot{width:20px;height:20px;border:1.5px solid var(--line);border-radius:50%;padding:0;vertical-align:middle}.dot.on{background:var(--dot);border-color:var(--dot)}.dot:not(.on):hover{border-color:var(--dot)}.date-row{display:flex;align-items:center;justify-content:space-between}.manage{display:flex;align-items:center;gap:3px}.manage .label{font-size:12px}.status{color:#e8ad94;font-size:11px;overflow-wrap:anywhere}.compact .card{padding:8px 10px;gap:0}.compact .expanded{display:none!important}.compact header{height:100%}.compact .drag{font-size:13px}.compact .sub{font-size:10px}.pin::before{content:"◇"}.pin.active::before{content:"◆"}button[aria-pressed=true]{color:var(--accent)}
+/* Transparent theme add-on v1 */
+body.transparent {
+    color-scheme: dark;
+    --bg: rgba(18, 25, 33, 0.65);
+    --text: #ffffff;
+    --muted: #eef1f5;
+    --line: #f0f5ff55;
+    --accent: #b5d9ff;
+    --hover: #ffffff1a;
+}
+body.transparent .today { background: #ffffff20; }
+body.transparent .dot:not(.on) { border-color: #eef5ff80; }
+body.transparent .dot:disabled { opacity: .32; }
+body.transparent .done .label { color: #e0e5eb; }
+</style>
+</head>
+<body>
+<section class="card">
+<header><div class="drag" id="title">Today</div><span class="sub" id="count"></span><div class="toolbar">
+<button class="icon expanded" id="add" title="Add" aria-label="Add">+</button>
+<button class="icon expanded" id="manage" title="Manage habits" aria-label="Manage habits" hidden>⋯</button>
+<button class="icon pin" id="pin" aria-label="Toggle pin" title="Toggle pin"></button>
+<button class="icon" id="compact" aria-label="Collapse" title="Collapse">−</button>
+<button class="icon expanded" id="theme" title="Cycle theme" aria-label="Cycle theme">◐</button>
+<button class="icon expanded" id="hide" aria-label="Hide" title="Hide (restore from Raycast)">×</button>
+</div></header>
+<div class="date-row expanded" id="week" hidden><span id="range" class="sub"></span><div><button id="prev" aria-label="Previous week">‹</button><button id="next" aria-label="Next week">›</button><button id="now">This week</button></div></div>
+<form class="expanded" id="form" hidden><input id="entry" maxlength="200" required autocomplete="off" placeholder="Add a task…"><button type="submit">Save</button><button type="button" id="cancel" aria-label="Cancel">×</button></form>
+<div id="main" class="main expanded"></div>
+<div id="footer" class="footer expanded"></div>
+<div id="status" class="status expanded" role="status" hidden></div>
+</section>
+<script>
+const KIND = "__KIND__";
+const $ = id => document.getElementById(id);
+let data=null, prefs={pinned:true,compact:false,theme:"dark"}, editing=null, manage=false, busy=false, formMutation=false;
+const send = msg => window.webkit?.messageHandlers?.dashboard?.postMessage(msg);
+function emit(action, extra={}){send({action,...extra})}
+function node(tag, cls, text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function btn(text,title,fn,cls="mini"){const b=node("button",cls,text);b.title=title;b.setAttribute("aria-label",title);b.onclick=fn;return b}
+function error(s){$("status").textContent=s||"";$("status").hidden=!s}
+function mutate(cmd,args){if(busy)return;busy=true;formMutation=cmd.startsWith("add-")||cmd.startsWith("edit-");error("");emit("mutate",{cmd,args});}
+function openForm(item=null){editing=item;$("form").hidden=false;$("entry").value=item?.title||"";$("entry").placeholder=KIND==="tasks"?"Add a task…":"Add a habit…";$("entry").focus()}
+function closeForm(){editing=null;$("form").hidden=true;$("entry").value=""}
+$("form").onsubmit=e=>{e.preventDefault();const value=$("entry").value.trim();if(!value||busy)return;mutate(editing?"edit-"+(KIND==="tasks"?"task":"habit"):"add-"+(KIND==="tasks"?"task":"habit"),editing?[String(editing.id),value]:[value]);};
+$("cancel").onclick=closeForm;$("add").onclick=()=>openForm();$("pin").onclick=()=>emit("pin");$("compact").onclick=()=>emit("compact");$("theme").onclick=()=>emit("theme");$("hide").onclick=()=>emit("hide");
+$("manage").hidden=KIND!=="habits";$("manage").onclick=()=>{manage=!manage;render();};
+$("title").textContent=KIND==="tasks"?"Today":"Weekly habits";
+$("week").hidden=KIND!=="habits";$("prev").onclick=()=>{if(data&&!busy)emit("week",{offset:data.week-1})};$("next").onclick=()=>{if(data&&!busy)emit("week",{offset:data.week+1})};$("now").onclick=()=>{if(!busy)emit("week",{offset:0})};
+function archiveButton(item,type){const b=btn("×","Archive "+item.title,()=>{if(b.dataset.confirm){mutate("archive-"+type,[String(item.id)]);}else{b.dataset.confirm="yes";b.textContent="Sure?";setTimeout(()=>{b.textContent="×";delete b.dataset.confirm},3000)}});return b}
+function render(){
+ if(!data)return;const main=$("main"),foot=$("footer");const scroll=main.scrollTop;main.replaceChildren();foot.replaceChildren();
+ if(KIND==="tasks"){
+   const list=node("div","list"),done=data.tasks.filter(t=>t.completed_day).length;
+   $("count").textContent=done+"/"+data.tasks.length;
+   if(!data.tasks.length)list.append(node("div","empty","No tasks yet. Add one with + or Raycast."));
+   for(const t of data.tasks){const row=node("div","task"+(t.completed_day?" done":""));
+     const check=btn(t.completed_day?"✓":"○",(t.completed_day?"Reopen ":"Complete ")+t.title,()=>mutate("set-task",[String(t.id),t.completed_day?"0":"1"]),"check");check.setAttribute("aria-pressed",String(!!t.completed_day));
+     const actions=node("div","actions");actions.append(btn("✎","Edit "+t.title,()=>openForm(t)),archiveButton(t,"task"));
+     row.append(check,node("span","label",t.title),actions);list.append(row);
+   }
+   main.append(list);const track=node("div","track"),fill=node("div","fill");fill.style.width=(data.tasks.length?done/data.tasks.length*100:0)+"%";track.append(fill);foot.append(node("span","",done+" completed"),track);
+ } else {
+   const days=data.days,habits=data.habits;const labels=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+   $("range").textContent=days[0].slice(5).replace("-","/")+" – "+days[6].slice(5).replace("-","/");$("next").disabled=data.week>=0;$("prev").disabled=data.week<=-520;
+   const done=habits.filter(h=>h.days.includes(data.today)).length;$("count").textContent=done+"/"+habits.length;
+   if(!habits.length)main.append(node("div","empty","Add your first recurring habit with +."));
+   if(manage){for(const h of habits){const row=node("div","manage");row.append(node("span","label",h.title),btn("✎","Edit "+h.title,()=>openForm(h)),archiveButton(h,"habit"));main.append(row);}}
+   else if(habits.length){
+     const table=node("table"),head=node("tr");head.append(node("th"));
+     for(let i=0;i<7;i++){const th=node("th",days[i]===data.today?"today":"",labels[i]);head.append(th);}table.append(head);
+     for(const h of habits){const tr=node("tr");tr.append(node("td","habit-name",h.title));for(const d of days){const td=node("td",d===data.today?"today":"");const on=h.days.includes(d),b=btn("",h.title+" · "+d,()=>mutate("set-habit",[String(h.id),d,on?"0":"1"]),"dot"+(on?" on":""));b.style.setProperty("--dot",h.color);b.disabled=d>data.today;b.setAttribute("aria-pressed",String(on));td.append(b);tr.append(td);}table.append(tr);}main.append(table);
+   }
+   foot.append(node("span","",manage?"Manage recurring habits":"Click a dot to log a habit"));
+ }
+ main.scrollTop=scroll;
+}
+window.dashboardReceive=(state)=>{const next=JSON.stringify(state);if(next!==JSON.stringify(data)){data=state;render()}};
+window.dashboardResult=(ok,message)=>{busy=false;if(ok){if(formMutation)closeForm();error("")}else error(message||"Operation failed")};
+window.dashboardError=error;
+window.dashboardPrefs=p=>{prefs=p;document.body.classList.toggle("light",p.theme==="light");document.body.classList.toggle("transparent",p.theme==="transparent");$("theme").title="Theme: "+p.theme+" (click to cycle)";document.body.classList.toggle("compact",p.compact);$("pin").classList.toggle("active",p.pinned);$("pin").setAttribute("aria-pressed",String(p.pinned));$("compact").textContent=p.compact?"+":"−";$("compact").setAttribute("aria-label",p.compact?"Expand":"Collapse");};
+const drag=$("title");let dragging=false;
+drag.addEventListener("pointerdown",e=>{if(e.button!==0)return;dragging=true;drag.setPointerCapture(e.pointerId);emit("drag-start");});
+drag.addEventListener("pointermove",()=>{if(dragging)emit("drag-move")});
+for(const type of ["pointerup","pointercancel","lostpointercapture"])drag.addEventListener(type,()=>{if(dragging){dragging=false;emit("drag-end")}});
+emit("ready");
+</script>
+</body>
+</html>
