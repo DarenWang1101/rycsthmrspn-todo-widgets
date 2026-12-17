@@ -1,10 +1,8 @@
 # rycsthmrspn-todo-widgets
 
-**Research Dashboard** — Raycast controls, Hammerspoon widgets.
+Raycast controls, Hammerspoon widgets.
 
 A local-first productivity dashboard for macOS. Raycast is the primary keyboard-driven controller; two independently floating Hammerspoon widgets keep tasks and weekly habits visible while you work.
-
-**v0.3.0 — first combined source release.** Includes the accepted v0.1.1 widget layout, transparent theme add-on and native Raycast extension. No compact-layout redesign or new window-layer behavior.
 
 ## Features
 
